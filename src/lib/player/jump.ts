@@ -6,9 +6,10 @@
  * case-insensitively, somewhere in the row's title, artist or file name, so
  * "rhapsody queen" and "mp3 1991" both narrow as you type.
  *
- * The queue can hold tens of thousands of rows, and the snapshot is replaced
- * wholesale on every queue change, so the lowercase haystacks are cached per
- * row object and the work per keystroke is a handful of substring scans.
+ * The queue can hold tens of thousands of rows. Every broadcast replaces the
+ * row objects (`readSnapshot()` clones them), so the lowercase haystacks are
+ * rebuilt once per snapshot — e.g. on the first keystroke after a track
+ * change. After that the work per keystroke is a handful of substring scans.
  */
 
 import type { QueueItem } from "./queue.svelte";

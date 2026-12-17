@@ -38,11 +38,12 @@
 
   const result = $derived(jumpMatches(items, query, LIMIT));
 
-  // Typing resets the pick to the first match; a shrinking result list
-  // clamps it instead of leaving it past the end.
+  // Typing resets the pick to the first match and the list to the top; a
+  // shrinking result list clamps it instead of leaving it past the end.
   $effect(() => {
     void query;
     active = 0;
+    if (listEl) listEl.scrollTop = 0;
   });
   $effect(() => {
     const last = result.matches.length - 1;
@@ -104,7 +105,12 @@
             role="option"
             aria-selected={i === active}
             data-i={i}
-            onclick={() => (active = i)}
+            onclick={() => {
+              active = i;
+              // The rows are not focusable: bring the cursor back to the
+              // input so the keyboard keeps working after a pick.
+              inputEl?.focus();
+            }}
             ondblclick={() => jump(index)}>
             <span class="marker">{index === currentIndex ? "▶" : ""}</span>
             <span class="text">{index + 1}. {item.title}{item.artist ? ` — ${item.artist}` : ""}</span>

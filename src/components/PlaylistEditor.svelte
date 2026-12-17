@@ -835,7 +835,7 @@
     color: var(--pl-normal);
     border: 1px solid var(--pl-border);
     border-radius: 2px;
-    /* Five compact footer actions must fit the 275px playlist. */
+    /* Six compact footer actions must fit the 275px playlist. */
     padding: 1px 4px;
     font-family: var(--pl-font);
     font-size: 10px;
