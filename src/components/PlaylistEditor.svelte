@@ -63,6 +63,8 @@
     onadd: () => void;
     onadddir: () => void;
     onaddurl: () => void;
+    /** Open the Jump to file dialog (the footer's JUMP button). */
+    onjump?: () => void;
   }
 
   let {
@@ -82,6 +84,7 @@
     onadd,
     onadddir,
     onaddurl,
+    onjump,
   }: Props = $props();
 
   /** Must match the rendered .row height so drag math stays trivial. */
@@ -192,6 +195,12 @@
     selected = currentIndex;
     scrollToIndex(currentIndex, true);
     listEl?.focus();
+  }
+
+  /** Select a row and scroll it into view (the Jump to file dialog). */
+  export function reveal(index: number): void {
+    selected = index;
+    scrollToIndex(index, true);
   }
 
   // `gap` is the insertion boundary (0..items.length) in pre-removal
@@ -667,6 +676,9 @@
         onclick={() => selected != null && onremove(selected)}
         disabled={selected == null}>REM</button
       >
+      {#if onjump}
+        <button onclick={onjump} title="jump to a queue row (J)">JUMP</button>
+      {/if}
       <button
         onclick={goToCurrent}
         disabled={currentIndex == null}
