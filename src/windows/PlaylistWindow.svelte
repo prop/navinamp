@@ -23,6 +23,7 @@
 
   import AddUrlDialog from "../components/AddUrlDialog.svelte";
   import ContextMenu, { type ContextMenuItem } from "../components/ContextMenu.svelte";
+  import JumpToFileDialog from "../components/JumpToFileDialog.svelte";
   import PlaylistEditor from "../components/PlaylistEditor.svelte";
   import SkinSurface from "../components/skin/SkinSurface.svelte";
   import { expandAudioPaths } from "../lib/library/ipc";
@@ -58,6 +59,9 @@
   const repeat = $derived(snap?.repeat ?? "off");
 
   let showAddUrl = $state(false);
+  let showJump = $state(false);
+  /** The mounted playlist editor (skinned or fallback); Jump scrolls it. */
+  let editor = $state<ReturnType<typeof PlaylistEditor> | null>(null);
   // Selection is owned by PlaylistEditor but bound here so the skin's own
   // REM/SEL action buttons can act on it.
   let selected = $state<number | null>(null);
@@ -305,6 +309,7 @@
   const miscMenuItems = $derived.by((): ContextMenuItem[] => {
     return [
       { id: "now", label: "Jump to playing track", disabled: currentIndex == null },
+      { id: "jump", label: "Jump to file…", disabled: items.length === 0 },
       {
         id: "follow",
         label: followCurrent ? "Follow current track: on" : "Follow current track: off",
@@ -333,6 +338,9 @@
         break;
       case "now":
         if (currentIndex != null) selected = currentIndex;
+        break;
+      case "jump":
+        showJump = true;
         break;
       case "follow":
         toggleFollow();
@@ -402,6 +410,35 @@
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  // J opens Jump to file (the classic PE shortcut), unmodified, never while
+  // typing in a field or while one of the dialogs is already open.
+  $effect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (mode !== "normal" || showAddUrl || showJump) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.toLowerCase() !== "j") return;
+      const target = e.target;
+      if (
+        target instanceof HTMLElement &&
+        target.closest("input, textarea, select, [contenteditable='true']") != null
+      ) {
+        return;
+      }
+      e.preventDefault();
+      showJump = true;
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  /** Play the row the Jump dialog picked and scroll the list to it. */
+  function onJumpTo(index: number): void {
+    selected = index;
+    editor?.reveal(index);
+    queueIntent({ type: "play", index });
+    showJump = false;
+  }
+
   // ── window sizing ───────────────────────────────────────────────────────
   // The skinned surface sizes its own OS window from the skin layout × scale.
   // The folded (shade) strip and the unskinned panel keep their natural CSS
@@ -458,7 +495,9 @@
         style="left:{listBox.x * scale}px; top:{listBox.y * scale}px; width:{listBox.w * scale}px; height:{listBox.h * scale}px;"
       >
         <PlaylistEditor
+          bind:this={editor}
           items={items}
+          bind:selected
           {currentIndex}
           {theme}
           embedded
@@ -466,7 +505,6 @@
           {scale}
           {shuffle}
           {followCurrent}
-          bind:selected
           onplay={(i) => queueIntent({ type: "play", index: i })}
           onremove={(i) => queueIntent({ type: "remove", index: i })}
           onmove={(from, to) => queueIntent({ type: "move", from, to })}
@@ -474,6 +512,7 @@
           onadd={() => void addAfterCurrent()}
           onadddir={() => void addDirAfterCurrent()}
           onaddurl={() => (showAddUrl = true)}
+          onjump={() => (showJump = true)}
         />
       </div>
 
@@ -554,6 +593,7 @@
         </div>
 
         <PlaylistEditor
+          bind:this={editor}
           {items}
           {currentIndex}
           {theme}
@@ -567,6 +607,7 @@
           onadd={() => void addAfterCurrent()}
           onadddir={() => void addDirAfterCurrent()}
           onaddurl={() => (showAddUrl = true)}
+          onjump={() => (showJump = true)}
         />
       {/if}
     </div>
@@ -575,6 +616,14 @@
 
 {#if showAddUrl}
   <AddUrlDialog onsubmit={addUrl} onclose={() => (showAddUrl = false)} />
+{/if}
+
+{#if showJump}
+  <JumpToFileDialog
+    {items}
+    {currentIndex}
+    onjump={onJumpTo}
+    onclose={() => (showJump = false)} />
 {/if}
 
 <style>
