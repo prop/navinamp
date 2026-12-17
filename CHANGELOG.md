@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.19.0](https://github.com/prop/navinamp/compare/v0.18.1...v0.19.0) (2026-12-17)
+
+
+### Features
+
+* **playlist:** fold the editor on Escape instead of hiding it ([c9a2c99](https://github.com/prop/navinamp/commit/c9a2c9989ca7067256504f77bcc8afe3777de5ed))
+* **playlist:** fold the editor on Escape instead of hiding it ([fe78498](https://github.com/prop/navinamp/commit/fe7849802c6ee5cdc73cc7c85fb8d9ecd9ef122a))
+* **playlist:** jump to file (J) ([bd0c7b8](https://github.com/prop/navinamp/commit/bd0c7b84341c1948eeed344fceabeba6aa853f09))
+* **playlist:** jump to file (J) ([72bccfa](https://github.com/prop/navinamp/commit/72bccfa45a35317aaef52cfb8d25655d79a12591))
+
+
+### Bug Fixes
+
+* **library:** bound the settings dialogs by the window, not the panel ([c4519bf](https://github.com/prop/navinamp/commit/c4519bf304fe1aec99f6da8dfb536bf30ed7440f))
+* **playlist:** keep the keyboard working after a jump pick ([9b27546](https://github.com/prop/navinamp/commit/9b275464b8cd325575e81aa8de245973ed58e1fa))
+* **streams:** keep the Add URL dialog inside the playlist window ([e56ecea](https://github.com/prop/navinamp/commit/e56eceaa2c6b174cc50b87deebaac766f6fcdb25))
+* **windows:** give the title strip a close button ([db04459](https://github.com/prop/navinamp/commit/db0445975d03c910a0af817370306534cd7467ed))
+* **windows:** keep every dialog closable and every window scrollable ([2239ee6](https://github.com/prop/navinamp/commit/2239ee6a69eb2f6ba092a01eaf6ef75148a54950))
+* **windows:** scroll a window that is smaller than its content ([108930e](https://github.com/prop/navinamp/commit/108930e6a7934c8fdb8246243d9af34a6d5df77d))
+
 ## [0.18.1](https://github.com/prop/navinamp/compare/v0.18.0...v0.18.1) (2026-11-28)
 
 
